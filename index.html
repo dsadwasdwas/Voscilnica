@@ -1,1 +1,393 @@
 
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Čarobni december 🎄</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Georgia, serif;
+    color: white;
+    background: radial-gradient(ellipse at bottom, #183d58, #061322 75%);
+}
+
+canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.card {
+    position: absolute;
+    z-index: 2;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90%, 520px);
+    text-align: center;
+    padding: 25px;
+    background: rgba(5, 20, 35, 0.48);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 22px;
+    backdrop-filter: blur(7px);
+    box-shadow: 0 0 35px rgba(100,190,255,.15);
+}
+
+h1 {
+    font-size: clamp(32px, 7vw, 52px);
+    margin: 5px 0 12px;
+    color: #ffe7a0;
+    text-shadow: 0 0 18px #f4b942;
+}
+
+p {
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+.subtitle {
+    color: #bce7ff;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 23px;
+    border: 1px solid #ffe7a0;
+    border-radius: 30px;
+    color: #182b3c;
+    background: linear-gradient(135deg, #ffe7a0, #e9b94e);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 20px #ffe7a0;
+}
+
+.hint {
+    position: absolute;
+    z-index: 2;
+    bottom: 17px;
+    width: 100%;
+    text-align: center;
+    color: #c8ddeb;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+@media(max-height: 650px) {
+    .card { top: 3%; padding: 12px; }
+    h1 { font-size: 30px; }
+    p { font-size: 14px; }
+    button { margin-top: 7px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="subtitle">Najlepši čas v letu</div>
+    <h1>Čarobni december ✨</h1>
+    <p>
+        Naj ti praznični dnevi prinesejo
+        toplino, srečo in veliko nasmehov.
+    </p>
+    <p>
+        Naj se ti izpolnijo najlepše želje,
+        novo leto pa naj bo polno čudovitih
+        presenečenj!
+    </p>
+    <p style="color:#ffe7a0">
+        🎄 Vesele božične praznike in srečno novo leto! 🎁
+    </p>
+    <button id="lights">✨ Prižgi praznične lučke</button>
+</div>
+
+<div class="hint">
+    POVLECI Z MIŠKO IN ODKRIJ ČAROBNI SVET ❄
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07182b);
+scene.fog = new THREE.FogExp2(0x07182b, 0.025);
+
+const camera = new THREE.PerspectiveCamera(
+    55, window.innerWidth / window.innerHeight, 0.1, 100
+);
+camera.position.set(0, 3.2, 10);
+camera.lookAt(0, 2.2, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// Luči scene
+scene.add(new THREE.AmbientLight(0x9abce0, 1.5));
+
+const moonLight = new THREE.DirectionalLight(0xb9dcff, 2);
+moonLight.position.set(-5, 8, 5);
+scene.add(moonLight);
+
+const warmLight = new THREE.PointLight(0xffc45c, 35, 15);
+warmLight.position.set(2, 4, 3);
+scene.add(warmLight);
+
+// Skupina za drevo
+const tree = new THREE.Group();
+scene.add(tree);
+
+// Deblo
+const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25, 0.35, 1.2, 12),
+    new THREE.MeshStandardMaterial({ color: 0x754421 })
+);
+trunk.position.y = 0.6;
+tree.add(trunk);
+
+// Tri plasti smrečice
+const green = new THREE.MeshStandardMaterial({
+    color: 0x08764d,
+    roughness: 0.8
+});
+
+[
+    { r: 1.9, h: 2.6, y: 1.7 },
+    { r: 1.55, h: 2.3, y: 2.8 },
+    { r: 1.15, h: 2.0, y: 3.8 }
+].forEach(layer => {
+    const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(layer.r, layer.h, 12),
+        green
+    );
+    cone.position.y = layer.y;
+    cone.castShadow = true;
+    tree.add(cone);
+});
+
+// Zvezda na vrhu
+const star = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.35),
+    new THREE.MeshStandardMaterial({
+        color: 0xffd34e,
+        emissive: 0xffa500,
+        emissiveIntensity: 2
+    })
+);
+star.position.y = 5.0;
+tree.add(star);
+
+// Okrasne lučke
+const bulbs = [];
+const colors = [0xff3434, 0xffd84a, 0x42caff, 0xff73cb];
+
+for (let i = 0; i < 65; i++) {
+    const y = 0.8 + Math.random() * 3.9;
+    const maxRadius = 1.9 * (1 - (y - 0.8) / 5.0);
+    const angle = Math.random() * Math.PI * 2;
+    const radius = maxRadius * (0.65 + Math.random() * 0.3);
+
+    const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 12, 12),
+        new THREE.MeshStandardMaterial({
+            color: colors[i % colors.length],
+            emissive: colors[i % colors.length],
+            emissiveIntensity: 1.5
+        })
+    );
+
+    bulb.position.set(
+        Math.cos(angle) * radius,
+        y,
+        Math.sin(angle) * radius
+    );
+
+    tree.add(bulb);
+    bulbs.push(bulb);
+}
+
+// Snežna tla
+const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(15, 64),
+    new THREE.MeshStandardMaterial({
+        color: 0xd9edff,
+        roughness: 0.9
+    })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.05;
+scene.add(ground);
+
+// Sneženje
+const snowCount = 1800;
+const snowGeometry = new THREE.BufferGeometry();
+const snowPositions = new Float32Array(snowCount * 3);
+const snowSpeeds = [];
+
+for (let i = 0; i < snowCount; i++) {
+    snowPositions[i * 3] = (Math.random() - 0.5) * 25;
+    snowPositions[i * 3 + 1] = Math.random() * 14;
+    snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    snowSpeeds.push(0.01 + Math.random() * 0.035);
+}
+
+snowGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(snowPositions, 3)
+);
+
+const snow = new THREE.Points(
+    snowGeometry,
+    new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.85
+    })
+);
+scene.add(snow);
+
+// Oddaljene zvezde
+const starGeometry = new THREE.BufferGeometry();
+const starPositions = [];
+
+for (let i = 0; i < 250; i++) {
+    starPositions.push(
+        (Math.random() - 0.5) * 35,
+        Math.random() * 15,
+        -5 - Math.random() * 15
+    );
+}
+
+starGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(starPositions, 3)
+);
+
+scene.add(new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+        color: 0xffedc2,
+        size: 0.045
+    })
+));
+
+// Interakcija z lučkami
+let lightsOn = true;
+const button = document.getElementById('lights');
+
+button.addEventListener('click', () => {
+    lightsOn = !lightsOn;
+    bulbs.forEach(bulb => {
+        bulb.visible = lightsOn;
+    });
+    warmLight.intensity = lightsOn ? 35 : 0;
+    star.material.emissiveIntensity = lightsOn ? 2 : 0.15;
+    button.textContent = lightsOn
+        ? '✨ Ugasi praznične lučke'
+        : '✨ Prižgi praznične lučke';
+});
+
+// Vrtenje drevesa z miško ali prstom
+let dragging = false;
+let previousX = 0;
+
+renderer.domElement.addEventListener('pointerdown', e => {
+    dragging = true;
+    previousX = e.clientX;
+});
+
+window.addEventListener('pointerup', () => {
+    dragging = false;
+});
+
+window.addEventListener('pointermove', e => {
+    if (dragging) {
+        tree.rotation.y += (e.clientX - previousX) * 0.008;
+        previousX = e.clientX;
+    }
+});
+
+// Animacija
+const clock = new THREE.Clock();
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    const time = clock.getElapsedTime();
+
+    // Nežno vrtenje
+    if (!dragging) {
+        tree.rotation.y += 0.002;
+    }
+
+    // Utripanje lučk
+    bulbs.forEach((bulb, i) => {
+        if (lightsOn) {
+            bulb.material.emissiveIntensity =
+                1.1 + Math.sin(time * 3 + i) * 0.8;
+        }
+    });
+
+    // Utripanje zvezde
+    star.scale.setScalar(1 + Math.sin(time * 2) * 0.08);
+
+    // Premikanje snežink
+    const positions = snow.geometry.attributes.position.array;
+
+    for (let i = 0; i < snowCount; i++) {
+        positions[i * 3 + 1] -= snowSpeeds[i];
+        positions[i * 3] += Math.sin(time + i) * 0.002;
+
+        if (positions[i * 3 + 1] < 0) {
+            positions[i * 3 + 1] = 14;
+            positions[i * 3] = (Math.random() - 0.5) * 25;
+        }
+    }
+
+    snow.geometry.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// Prilagoditev velikosti zaslona
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
+
